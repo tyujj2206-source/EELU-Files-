@@ -867,7 +867,7 @@ function enhance(root){
 var pdfOpen=false, pdfLastFocus=null;
 function openPdf(kind,cid,w,fromEl){
   var arr=kindArr(cid,kind);
-  var f=arr.find(function(x){return x.w===Number(w);});
+  var f=arr.find(function(x){return x.f===w;});
   if(!f||!f.f){
     AudioKit.buzz();
     if(fromEl){ fromEl.classList.add('shake'); setTimeout(function(){fromEl.classList.remove('shake');},380); }
@@ -875,7 +875,7 @@ function openPdf(kind,cid,w,fromEl){
     return;
   }
   var c=courseById(cid);
-  var url=f.f, name=cid+'-w'+f.w+'-'+(kind==='lec'?'lecture':'section')+'.pdf';
+  var url=f.f, name=cid+'-w'+f.w+'-'+(kind==='lec'?'lecture':'section')+'.'+f.f.split('.').pop();
   pdfLastFocus=document.activeElement;
   $('pdfView').innerHTML=
     '<div class="pv-back" data-action="pdf-close"></div>'
@@ -884,7 +884,12 @@ function openPdf(kind,cid,w,fromEl){
     +'<button class="btn btn-sm" data-action="pdf-close">'+icon('x')+'<span>إغلاق</span></button></div>'
     +'<div class="pv-frame"><iframe src="'+esc(url)+'" title="عارض PDF — '+esc(f.t)+'"></iframe></div>';
   $('pdfView').hidden=false; document.body.classList.add('lock'); pdfOpen=true; AudioKit.tick();
-  if(location.protocol!=='file:')renderPdfPages(url);
+  if(/\.pptx?$/i.test(url)){
+    $('pdfView').querySelector('.pv-frame').innerHTML=location.protocol==='file:'
+      ?'<div class="pv-msg">ملفات PowerPoint تُعرض بعد رفع الموقع — استعمل زر «تحميل».</div>'
+      :'<iframe title="عارض PowerPoint" src="https://view.officeapps.live.com/op/embed.aspx?src='+encodeURIComponent(new URL(url,location.href).href)+'"></iframe>';
+  }
+  else if(location.protocol!=='file:')renderPdfPages(url);
 }
 var PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 function loadPdfJs(){
@@ -947,10 +952,10 @@ function fileRowHTML(x,i,mini){
       +'<div class="f-main"><div class="f-t">'+esc(f.t)+'</div><div class="f-m"><span>'+esc(c.short)+'</span><span>'+kindLabel+'</span></div></div>'
       +'<span class="pill soonp">'+icon('clock',2.2)+'قريبًا</span></div>';
   }
-  return '<div class="file-row card" style="--i:'+Math.min(i,10)+'" data-action="pdf-open" data-kind="'+x.kind+'" data-cid="'+x.cid+'" data-week="'+f.w+'" role="button" tabindex="0" aria-label="'+esc(f.t)+'">'
+  return '<div class="file-row card" style="--i:'+Math.min(i,10)+'" data-action="pdf-open" data-kind="'+x.kind+'" data-cid="'+x.cid+'" data-week="'+esc(f.f)+'" role="button" tabindex="0" aria-label="'+esc(f.t)+'">'
     +'<div class="f-num"><b class="num">'+f.w+'</b><small>أسبوع</small></div>'
     +'<div class="f-main"><div class="f-t">'+esc(f.t)+'</div><div class="f-m"><span>'+esc(mini?c.short:c.name)+'</span>'+(f.p?'<span class="num">'+f.p+' صفحة</span>':'')+(f.s?'<span class="num">'+esc(f.s)+'</span>':'')+'</div></div>'
-    +'<div class="f-act"><a class="icon-btn sm" href="'+esc(f.f)+'" download="'+x.cid+'-w'+f.w+'-'+(x.kind==='lec'?'lecture':'section')+'.pdf" title="تحميل" aria-label="تحميل '+esc(f.t)+'">'+icon('dl')+'</a>'+(mini?'':'<span class="icon-btn sm hide-m" style="pointer-events:none;color:var(--accInk)">'+icon('doc')+'</span>')+'<span class="go icon-btn sm" style="pointer-events:none">'+icon('arrow')+'</span></div></div>';
+    +'<div class="f-act"><a class="icon-btn sm" href="'+esc(f.f)+'" download="'+x.cid+'-w'+f.w+'-'+(x.kind==='lec'?'lecture':'section')+'.'+f.f.split('.').pop()+'" title="تحميل" aria-label="تحميل '+esc(f.t)+'">'+icon('dl')+'</a>'+(mini?'':'<span class="icon-btn sm hide-m" style="pointer-events:none;color:var(--accInk)">'+icon('doc')+'</span>')+'<span class="go icon-btn sm" style="pointer-events:none">'+icon('arrow')+'</span></div></div>';
 }
 
 /* ─── الدُرج ─── */
@@ -1278,23 +1283,22 @@ function buildFromTree(tree){
   var found={}, n=0;
   COURSES.forEach(function(c){ found[c.id]={lectures:[],sections:[]}; });
   tree.forEach(function(it){
-    var m=/^pdf\/([^\/]+)\/([^\/]+)\.pdf$/i.exec(it.path);
+    var m=/^pdf\/([^\/]+)\/(?:([^\/]+)\/)?([^\/]+)\.(pdf|pptx?)$/i.exec(it.path);
     if(!m||!courseById(m[1].toLowerCase()))return;
-    var cid=m[1].toLowerCase(), name=m[2];
-    var isSec=/sec|سكشن/i.test(name), num=/\d+/.exec(name);
+    var cid=m[1].toLowerCase(), name=m[3], ext=m[4].toLowerCase();
+    var isSec=/(^|[^a-z])sec(tion)?s?(?![a-z])|سكشن/i.test((m[2]||'')+' '+name), num=/\d+/.exec(name);
     found[cid][isSec?'sections':'lectures'].push({
-      w:num?+num[0]:0, t:name.charAt(0).toUpperCase()+name.slice(1),
+      w:num?+num[0]:0, t:/^\d+$/.test(name)?(isSec?'Section ':'Lecture ')+name:name.charAt(0).toUpperCase()+name.slice(1),
       f:it.path.split('/').map(encodeURIComponent).join('/'),
-      s:it.size>=1048576?(it.size/1048576).toFixed(1)+' MB':Math.ceil(it.size/1024)+' KB'
+      s:(ext==='pdf'?'':'PowerPoint · ')+(it.size>=1048576?(it.size/1048576).toFixed(1)+' MB':Math.ceil(it.size/1024)+' KB')
     });
     n++;
   });
   if(!n)return;
   Object.keys(found).forEach(function(cid){
     ['lectures','sections'].forEach(function(k){
-      var used={};
       found[cid][k].sort(function(a,b){ return a.w-b.w||a.t.localeCompare(b.t); });
-      found[cid][k].forEach(function(f){ var w=f.w||1; while(used[w])w++; used[w]=1; f.w=w; });
+      found[cid][k].forEach(function(f,i){ if(!f.w)f.w=i+1; });
     });
   });
   FILES=found;
