@@ -1,2 +1,0 @@
-Put the eng PDF files in this folder.
-Example: lecture 1.pdf
