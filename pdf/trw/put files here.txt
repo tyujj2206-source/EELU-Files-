@@ -1,0 +1,2 @@
+Put the trw PDF files in this folder.
+Example: lecture 1.pdf
