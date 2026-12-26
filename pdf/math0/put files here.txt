@@ -1,0 +1,2 @@
+Put the math0 PDF files in this folder.
+Example: lecture 1.pdf
