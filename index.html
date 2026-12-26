@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://view.officeapps.live.com">
 <title>EELU — ملفات المقررات والمحاضرات</title>
 <meta name="description" content="بوابة ملفات الجامعة المصرية للتعلم الإلكتروني EELU — محاضرات وسكاشن PDF لكل المقررات، بخط ثمانية وأنيميشن غني بأزرق وأبيض.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M60 18L10 44l50 26 50-26z' fill='%232563eb'/%3E%3Cpath d='M30 56v22c0 12 13 19 30 19s30-7 30-19V56' fill='%231e40af'/%3E%3Cpath d='M110 44v28' stroke='%2338bdf8' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='110' cy='78' r='6' fill='%2338bdf8'/%3E%3C/svg%3E">
@@ -509,8 +512,6 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .view.enter{animation:viewIn calc(.35s * var(--sp)) cubic-bezier(.2,.8,.3,1)}
 @keyframes viewIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
 .pv-frame{animation:popIn calc(.3s * var(--sp)) cubic-bezier(.2,.9,.3,1) both}
-.pv-page canvas{opacity:0;transition:opacity calc(.25s * var(--sp))}
-.pv-page canvas.ready{opacity:1}
 .spin{display:block;width:34px;height:34px;margin:0 auto 12px;border-radius:50%;border:3px solid rgba(96,165,250,.25);border-top-color:var(--sky);animation:spinStar .7s linear infinite}
 .f-act a:hover svg{animation:dlBounce .6s ease infinite}
 @keyframes dlBounce{50%{transform:translateY(3px)}}
@@ -518,6 +519,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 @keyframes wiggle{30%{transform:rotate(-12deg) scale(1.15)}65%{transform:rotate(10deg)}}
 #themeBtn svg{animation:spinStar calc(8s * var(--sp)) linear infinite}
 .drawer.open .dw-meta{animation:fadeUp calc(.4s * var(--sp)) both}
+.pv-wait{position:absolute;inset:0;pointer-events:none}
+.pv-frame iframe{position:relative}
 </style>
 </head>
 <body>
@@ -898,7 +901,7 @@ function openPdf(kind,cid,w,fromEl){
   if(/\.pptx?$/i.test(url)){
     $('pdfView').querySelector('.pv-frame').innerHTML=location.protocol==='file:'
       ?'<div class="pv-msg">ملفات PowerPoint تُعرض بعد رفع الموقع — استعمل زر «تحميل».</div>'
-      :'<iframe title="عارض PowerPoint" src="https://view.officeapps.live.com/op/embed.aspx?src='+encodeURIComponent(new URL(url,location.href).href)+'"></iframe>';
+      :'<div class="pv-msg pv-wait"><i class="spin"></i>جارٍ فتح العرض…</div><iframe title="عارض PowerPoint" onload="var w=this.previousElementSibling;if(w)w.remove()" src="https://view.officeapps.live.com/op/embed.aspx?src='+encodeURIComponent(new URL(url,location.href).href)+'"></iframe>';
   }
   else if(location.protocol!=='file:')renderPdfPages(url);
 }
@@ -925,11 +928,30 @@ function getPdf(url){
   return pdfDocs[url];
 }
 /* تحميل المحرك مسبقًا، وبدء جلب الملف من لحظة لمس السطر */
-setTimeout(function(){ if(location.protocol!=='file:')loadPdfJs().catch(function(){}); },1500);
+setTimeout(function(){ if(location.protocol!=='file:')loadPdfJs().catch(function(){}); },300);
 document.addEventListener('pointerdown',function(e){
   var row=e.target.closest?e.target.closest('.file-row[data-week]'):null;
   if(row&&!e.target.closest('a')&&location.protocol!=='file:'&&/\.pdf$/i.test(row.dataset.week))getPdf(row.dataset.week).catch(function(){});
 },{passive:true});
+/* مسودة سريعة أولًا ثم نسخة عالية الدقة فوقها */
+function drawPage(doc,h,box,holders){
+  h.dataset.busy='1';
+  holders.forEach(function(x){ if(x.firstChild&&Math.abs(x.dataset.n-h.dataset.n)>4){ x.innerHTML=''; delete x.dataset.busy; } });
+  doc.getPage(+h.dataset.n).then(function(pg){
+    var base=pg.getViewport({scale:1});
+    h.style.aspectRatio=base.width+'/'+base.height;
+    var cssW=h.clientWidth, sharp=Math.min(Math.max(window.devicePixelRatio||1,2),3);
+    function paint(q){
+      var vp=pg.getViewport({scale:Math.min(cssW*q,2800)/base.width});
+      var cv=document.createElement('canvas'); cv.width=vp.width; cv.height=vp.height;
+      return pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise.then(function(){
+        if(!box.isConnected||!h.dataset.busy)return false;
+        h.innerHTML=''; h.appendChild(cv); return true;
+      });
+    }
+    return paint(1).then(function(ok){ if(ok)return paint(sharp); });
+  }).catch(function(){ delete h.dataset.busy; });
+}
 function renderPdfPages(url){
   var frame=$('pdfView').querySelector('.pv-frame');
   var box=document.createElement('div'); box.className='pv-pages';
@@ -948,19 +970,10 @@ function renderPdfPages(url){
         es.forEach(function(en){
           var h=en.target;
           if(!en.isIntersecting)return;
-          if(h.firstChild)return;
-          var cv=document.createElement('canvas'); h.appendChild(cv);
-          var drawn=box.querySelectorAll('.pv-page canvas');
-          if(drawn.length>12){ holders.map(function(x){return x;}).filter(function(x){return x.firstChild&&Math.abs(x.dataset.n-h.dataset.n)>6;}).forEach(function(x){ x.innerHTML=''; }); }
-          doc.getPage(+h.dataset.n).then(function(pg){
-            var base=pg.getViewport({scale:1});
-            var vp=pg.getViewport({scale:h.clientWidth*Math.min(Math.max(window.devicePixelRatio||1,1.25),2)/base.width});
-            h.style.aspectRatio=base.width+'/'+base.height;
-            cv.width=vp.width; cv.height=vp.height;
-            return pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise.then(function(){ cv.classList.add('ready'); });
-          }).catch(function(){});
+          if(h.dataset.busy)return;
+          drawPage(doc,h,box,holders);
         });
-      },{root:box,rootMargin:'1200px 0px'});
+      },{root:box,rootMargin:'700px 0px'});
       holders.forEach(function(h){ io.observe(h); });
     });
   }).catch(function(){ if(box.isConnected)box.innerHTML='<div class="pv-msg">تعذّر عرض الملف هنا — استعمل زر «تحميل» بالأعلى.</div>'; });
