@@ -506,6 +506,18 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .brand-cap{animation:capMove calc(3s * var(--sp)) ease-in-out infinite;transform-origin:50% 60%}
 .topbar{justify-content:space-between}
 @keyframes capMove{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-4px) rotate(6deg) scale(1.08)}}
+.view.enter{animation:viewIn calc(.35s * var(--sp)) cubic-bezier(.2,.8,.3,1)}
+@keyframes viewIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+.pv-frame{animation:popIn calc(.3s * var(--sp)) cubic-bezier(.2,.9,.3,1) both}
+.pv-page canvas{opacity:0;transition:opacity calc(.25s * var(--sp))}
+.pv-page canvas.ready{opacity:1}
+.spin{display:block;width:34px;height:34px;margin:0 auto 12px;border-radius:50%;border:3px solid rgba(96,165,250,.25);border-top-color:var(--sky);animation:spinStar .7s linear infinite}
+.f-act a:hover svg{animation:dlBounce .6s ease infinite}
+@keyframes dlBounce{50%{transform:translateY(3px)}}
+.btn:hover svg,.tbtn:hover svg{animation:wiggle .5s ease}
+@keyframes wiggle{30%{transform:rotate(-12deg) scale(1.15)}65%{transform:rotate(10deg)}}
+#themeBtn svg{animation:spinStar calc(8s * var(--sp)) linear infinite}
+.drawer.open .dw-meta{animation:fadeUp calc(.4s * var(--sp)) both}
 </style>
 </head>
 <body>
@@ -546,8 +558,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
     <button class="tab" data-action="tab" data-tab="lec" title="Alt+2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></svg>المحاضرات</button>
     <button class="tab" data-action="tab" data-tab="sec" title="Alt+3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 17l9 5 9-5"/></svg>السكاشن</button>
     <button class="tab" data-action="tab" data-tab="courses" title="Alt+4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>المقررات</button>
-    <button class="tab" data-action="tab" data-tab="studio" title="Alt+5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>الاستوديو</button>
-    <div class="nav-end"><span class="kbd">F2</span> بحث <span class="kbd">Esc</span> إغلاق <span class="kbd">Alt+1..5</span> تنقل</div>
+    <div class="nav-end"><span class="kbd">F2</span> بحث <span class="kbd">Esc</span> إغلاق <span class="kbd">Alt+1..4</span> تنقل</div>
   </nav>
 
   <main class="main">
@@ -749,12 +760,12 @@ function loadState(){
   var raw=null;
   try{ var t=localStorage.getItem(KEY); if(t)raw=JSON.parse(t); }catch(e){ storageOK=false; }
   if(raw&&typeof raw==='object'){
-    Object.assign(S.app,raw.app||{});
+    if(raw.app&&raw.app.theme)S.app.theme=raw.app.theme;
     if(raw.ui){ S.ui.tab=raw.ui.tab||'home'; S.ui.lecC=raw.ui.lecC||'all'; S.ui.secC=raw.ui.secC||'all'; }
   }
   if(!ACCENTS[S.app.accent])S.app.accent='azure';
   if(['day','night'].indexOf(S.app.theme)<0)S.app.theme='day';
-  if(['home','lec','sec','courses','studio'].indexOf(S.ui.tab)<0)S.ui.tab='home';
+  if(['home','lec','sec','courses'].indexOf(S.ui.tab)<0)S.ui.tab='home';
 }
 var saveT=null;
 function stateJSON(){ return JSON.stringify({v:3,app:S.app,ui:{tab:S.ui.tab,lecC:S.ui.lecC,secC:S.ui.secC}}); }
@@ -785,7 +796,7 @@ function applyApp(){
   document.querySelectorAll('[data-action="app-seg"]').forEach(function(el){ el.classList.toggle('on',String(S.app[el.dataset.k])===el.dataset.v); });
 }
 function appLabel(k,v){ if(k==='font')return Math.round(v*100)+'٪'; if(k==='radius')return v+'px'; if(k==='speed')return Number(v).toFixed(1)+'×'; return String(v); }
-function setApp(k,v){ S.app[k]=v; applyApp(); save(); if(S.ui.tab==='studio'&&(k==='theme'||k==='accent'))renderView(); }
+function setApp(k,v){ S.app[k]=v; applyApp(); save();  }
 function renderBrand(){ $('brandBox').innerHTML=capSVG(42); }
 function renderTopBtns(){
   var night=S.app.theme==='night';
@@ -902,13 +913,29 @@ function loadPdfJs(){
   });
 }
 /* نرسم الحروف من الملف نفسه (بدون خطوط المتصفح)، ونرسم صفحات الملف داخل الموقع، صفحة صفحة عند الوصول إليها */
+var pdfDocs={};
+function getPdf(url){
+  if(!pdfDocs[url]){
+    pdfDocs[url]=loadPdfJs().then(function(){
+      var CDN='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/';
+      return pdfjsLib.getDocument({url:url,cMapUrl:CDN+'cmaps/',cMapPacked:true,standardFontDataUrl:CDN+'standard_fonts/',useSystemFonts:false,disableFontFace:true}).promise;
+    });
+    pdfDocs[url].catch(function(){ delete pdfDocs[url]; });
+  }
+  return pdfDocs[url];
+}
+/* تحميل المحرك مسبقًا، وبدء جلب الملف من لحظة لمس السطر */
+setTimeout(function(){ if(location.protocol!=='file:')loadPdfJs().catch(function(){}); },1500);
+document.addEventListener('pointerdown',function(e){
+  var row=e.target.closest?e.target.closest('.file-row[data-week]'):null;
+  if(row&&!e.target.closest('a')&&location.protocol!=='file:'&&/\.pdf$/i.test(row.dataset.week))getPdf(row.dataset.week).catch(function(){});
+},{passive:true});
 function renderPdfPages(url){
   var frame=$('pdfView').querySelector('.pv-frame');
   var box=document.createElement('div'); box.className='pv-pages';
-  box.innerHTML='<div class="pv-msg">جارٍ فتح الملف…</div>';
+  box.innerHTML='<div class="pv-msg"><i class="spin"></i>جارٍ فتح الملف…</div>';
   frame.innerHTML=''; frame.appendChild(box);
-  loadPdfJs().then(function(){ var CDN='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/';
-    return pdfjsLib.getDocument({url:url,cMapUrl:CDN+'cmaps/',cMapPacked:true,standardFontDataUrl:CDN+'standard_fonts/',useSystemFonts:false,disableFontFace:true}).promise; }).then(function(doc){
+  getPdf(url).then(function(doc){
     if(!box.isConnected)return;
     return doc.getPage(1).then(function(first){
       var v=first.getViewport({scale:1}), holders=[];
@@ -920,18 +947,20 @@ function renderPdfPages(url){
       var io=new IntersectionObserver(function(es){
         es.forEach(function(en){
           var h=en.target;
-          if(!en.isIntersecting){ h.innerHTML=''; return; }
+          if(!en.isIntersecting)return;
           if(h.firstChild)return;
           var cv=document.createElement('canvas'); h.appendChild(cv);
+          var drawn=box.querySelectorAll('.pv-page canvas');
+          if(drawn.length>12){ holders.map(function(x){return x;}).filter(function(x){return x.firstChild&&Math.abs(x.dataset.n-h.dataset.n)>6;}).forEach(function(x){ x.innerHTML=''; }); }
           doc.getPage(+h.dataset.n).then(function(pg){
             var base=pg.getViewport({scale:1});
-            var vp=pg.getViewport({scale:h.clientWidth*Math.min(Math.max(window.devicePixelRatio||1,1.5),2.5)/base.width});
+            var vp=pg.getViewport({scale:h.clientWidth*Math.min(Math.max(window.devicePixelRatio||1,1.25),2)/base.width});
             h.style.aspectRatio=base.width+'/'+base.height;
             cv.width=vp.width; cv.height=vp.height;
-            return pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+            return pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise.then(function(){ cv.classList.add('ready'); });
           }).catch(function(){});
         });
-      },{root:box,rootMargin:'600px 0px'});
+      },{root:box,rootMargin:'1200px 0px'});
       holders.forEach(function(h){ io.observe(h); });
     });
   }).catch(function(){ if(box.isConnected)box.innerHTML='<div class="pv-msg">تعذّر عرض الملف هنا — استعمل زر «تحميل» بالأعلى.</div>'; });
@@ -985,9 +1014,9 @@ function openCourse(cid){
   openDrawer(icon(c.ic)+'<span>'+esc(c.short)+'</span>',
     '<div class="dw-meta"><div class="c-ic">'+icon(c.ic)+'</div><div><h4>'+esc(c.name)+'</h4><div class="small mut num">'+esc(c.code)+'</div>'+(c.teacher?'<div class="small mut">د. '+esc(c.teacher)+'</div>':'')+'</div></div>'
     +'<div class="dw-sub">'+icon('cap',2.2)+'المحاضرات ('+FILES[cid].lectures.filter(function(f){return f.f;}).length+'/'+FILES[cid].lectures.length+')</div>'
-    +(L||'<div class="empty small">'+icon('clock',1.5)+'<b>لا محاضرات بعد</b>سيضيفها المالك قريبًا</div>')
+    +(L||'<div class="empty small">'+icon('clock',1.5)+'<b>لا محاضرات بعد</b>ستُضاف قريبًا</div>')
     +'<div class="dw-sub">'+icon('layers',2.2)+'السكاشن ('+FILES[cid].sections.filter(function(f){return f.f;}).length+'/'+FILES[cid].sections.length+')</div>'
-    +(X||'<div class="empty small">'+icon('clock',1.5)+'<b>لا سكاشن بعد</b>سيضيفها المالك قريبًا</div>'),
+    +(X||'<div class="empty small">'+icon('clock',1.5)+'<b>لا سكاشن بعد</b>ستُضاف قريبًا</div>'),
     '<button class="btn" data-action="goto-list" data-kind="lec" data-cid="'+cid+'">'+icon('cap')+'محاضرات المادة</button>'
     +'<button class="btn btn-navy" data-action="goto-list" data-kind="sec" data-cid="'+cid+'">'+icon('layers')+'سكاشن المادة</button>');
 }
@@ -1015,30 +1044,19 @@ function trapFocus(e,root){
   if(e.shiftKey&&document.activeElement===first){ e.preventDefault(); last.focus(); }
   else if(!e.shiftKey&&document.activeElement===last){ e.preventDefault(); first.focus(); }
 }
-function openHelp(){
-  openModal(icon('help')+'<span>إضافة ملفات PDF — دليل المالك</span>',
-    '<div class="step"><span class="n">1</span><span>ارفع ملفات الـ PDF إلى مجلد <b class="num">pdf/</b> في مستودع GitHub بجانب <b class="num">index.html</b> — مثال: <b class="num">pdf/math1/lec1.pdf</b></span></div>'
-    +'<div class="step"><span class="n">2</span><span>افتح <b class="num">index.html</b> وابحث عن قسم <b>«البيانات — المالك يعدّل من هنا فقط»</b>.</span></div>'
-    +'<div class="step"><span class="n">3</span><span>أضف سطرًا داخل <b class="num">lectures</b> أو <b class="num">sections</b> للمادة (أو ولّده من «أداة المالك» في الاستوديو):</span></div>'
-    +'<div class="codebox">{w:1, t:\'المحاضرة 1 — الدوال\',\n f:\'pdf/math1/lec1.pdf\', s:\'2.4 MB\', p:34},</div>'
-    +'<div class="step"><span class="n">4</span><span>احفظ وارفع التعديل إلى GitHub — يظهر الملف فورًا للزوار ويستطيعون تحميله. اترك <b class="num">f:\'\'</b> ليظهر «قريبًا».</span></div>'
-    +'<div class="step"><span class="n">✦</span><span>أنت المالك الوحيد المتحكم بالمحتوى؛ الزوار يشاهدون ويحمّلون فقط،</span></div>',
-    '<button class="btn btn-blue" data-action="modal-close">'+icon('check',2.6)+'فهمت</button>');
-}
-
 /* ─── العروض ─── */
 function renderView(){
   var t=S.ui.tab;
   if(t==='home')renderHome();
   else if(t==='lec'||t==='sec')mountList(t);
   else if(t==='courses')renderCourses();
-  else if(t==='studio')renderStudio();
 }
 function setTab(tab,silent){
-  if(['home','lec','sec','courses','studio'].indexOf(tab)<0)tab='home';
+  if(['home','lec','sec','courses'].indexOf(tab)<0)tab='home';
   S.ui.tab=tab; save();
   document.querySelectorAll('.tab').forEach(function(b){ var on=b.dataset.tab===tab; b.classList.toggle('on',on); b.setAttribute('aria-current',on?'page':'false'); });
   renderView();
+  var v=$('view'); v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter');
   if(!silent)AudioKit.tab();
   try{ history.replaceState(null,'','#'+tab); }catch(e){}
   window.scrollTo({top:0,behavior:'smooth'});
@@ -1068,7 +1086,7 @@ function renderHome(){
       return '<a class="q-card card tilt" style="--i:'+(i+3)+'" href="'+esc(l.u)+'" target="_blank" rel="noopener"><div class="q-ic">'+icon(l.ic)+'</div><div style="min-width:0"><div class="q-t">'+esc(l.t)+'</div><div class="q-m">'+esc(l.m)+'</div></div><span class="q-go">'+icon('arrow')+'</span></a>';
     }).join('')+'</div></div>'
     +'<div class="card pad rev" style="--i:4;margin-bottom:15px"><div class="sec-title">أحدث الملفات<span class="grow"></span><button class="btn btn-sm" data-action="tab" data-tab="lec">عرض الكل '+icon('arrow')+'</button></div>'
-    +(recent.length?recent.map(function(x,i){return fileRowHTML(x,i,true);}).join(''):'<div class="empty">'+icon('doc',1.5)+'<b>لا ملفات مرفوعة بعد</b>المالك يرفع المحاضرات والسكاشن قريبًا — ستظهر هنا تلقائيًا</div>')+'</div>'
+    +(recent.length?recent.map(function(x,i){return fileRowHTML(x,i,true);}).join(''):'<div class="empty">'+icon('doc',1.5)+'<b>لا ملفات مرفوعة بعد</b>المحاضرات والسكاشن ستظهر هنا قريبًا</div>')+'</div>'
     +(soon.length?'<div class="card pad rev" style="--i:6"><div class="sec-title">قيد الرفع<span class="grow"></span><span class="small mut">'+allEntries().filter(function(x){return !x.f.f;}).length+' ملفًا جارٍ تجهيزه</span></div><div class="soon-grid">'
     +soon.map(function(x,i){ return '<span class="soon-chip" style="--i:'+i+'">'+icon('clock',2.2)+esc(x.f.t)+' <small>• '+esc(courseById(x.cid).short)+'</small></span>'; }).join('')+'</div></div>':'');
   enhance($('view'));
@@ -1096,7 +1114,7 @@ function mountList(kind){
   var q=isLec?S.ui.lecQ:S.ui.secQ, cf=isLec?S.ui.lecC:S.ui.secC;
   $('view').innerHTML=
     '<div class="vhead in" style="--i:0"><div><h2 class="vtitle">'+(isLec?'المحاضرات':'السكاشن')+'</h2><div class="vsub">'+(isLec?'ملفات الشرح الأسبوعية لكل المقررات':'تمارين وتطبيقات عملية أسبوعية')+' — <span id="listHint"></span></div></div>'
-    +'<button class="btn" data-action="help">'+icon('help')+'كيف أضيف ملفات؟</button></div>'
+    +'</div>'
     +'<div class="toolbar in" style="--i:1"><div class="searchbox">'+icon('search')+'<input class="input" id="q'+(isLec?'Lec':'Sec')+'" type="text" placeholder="ابحث باسم الملف أو المادة…" value="'+esc(q)+'" autocomplete="off" aria-label="بحث"><span class="kbd">F2</span></div>'
     +'<select class="select" id="c'+(isLec?'Lec':'Sec')+'" data-change="c'+(isLec?'Lec':'Sec')+'" aria-label="تصفية بالمقرر"><option value="all">كل المقررات</option>'
     +COURSES.map(function(c){ return '<option value="'+c.id+'"'+(cf===c.id?' selected':'')+'>'+esc(c.short)+'</option>'; }).join('')+'</select>'
@@ -1119,7 +1137,7 @@ function updateListHint(kind){
 /* ─── المقررات ─── */
 function renderCourses(){
   $('view').innerHTML=
-    '<div class="vhead in" style="--i:0"><div><h2 class="vtitle">المقررات</h2><div class="vsub">'+COURSES.length+' مواد مسجّلة — الفصل الأول 2026/2027</div></div><button class="btn" data-action="help">'+icon('help')+'إضافة ملفات</button></div>'
+    '<div class="vhead in" style="--i:0"><div><h2 class="vtitle">المقررات</h2><div class="vsub">'+COURSES.length+' مواد مسجّلة — الفصل الأول 2026/2027</div></div></div>'
     +'<div class="course-grid">'+COURSES.map(function(c,i){
       var st=courseStats(c.id);
       return '<div class="c-card card tilt rev" style="--i:'+i+'" data-action="course-open" data-id="'+c.id+'" role="button" tabindex="0" aria-label="'+esc(c.name)+'">'
@@ -1128,56 +1146,6 @@ function renderCourses(){
         +'<div class="c-foot"><span><span class="num">'+st.avail+'</span> متاح / <span class="num">'+st.total+'</span> مجدول</span></div></div>';
     }).join('')+'</div>';
   enhance($('view'));
-}
-
-/* ─── الاستوديو + أداة المالك ─── */
-var PRESETS={
-  def:{label:'افتراضي',app:{theme:'day',accent:'azure',font:1,radius:16,speed:1,motion:true,grain:true}},
-  calm:{label:'ليلي هادئ',app:{theme:'night',accent:'sky',font:1.02,radius:20,speed:.8,motion:true,grain:true}},
-  focus:{label:'تركيز سريع',app:{theme:'day',accent:'indigo',font:.98,radius:10,speed:1.3,motion:true,grain:false}}
-};
-function jsStr(s){ return "'"+String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'"; }
-function ownerLine(){
-  var cid=$('owCourse').value, kind=$('owKind').value;
-  var w=Math.max(1,parseInt($('owWeek').value,10)||1);
-  var t=$('owTitle').value.trim()||((kind==='lec'?'المحاضرة ':'سكشن ')+w);
-  var f=$('owPath').value.trim(), s=$('owSize').value.trim(), p=Math.max(0,parseInt($('owPages').value,10)||0);
-  return {line:'{w:'+w+', t:'+jsStr(t)+', f:'+jsStr(f)+', s:'+jsStr(s)+', p:'+p+'},', target:"FILES['"+cid+"']."+(kind==='lec'?'lectures':'sections')};
-}
-function updateOwnerOut(){
-  if(!$('owOut'))return;
-  var o=ownerLine();
-  $('owOut').textContent=o.line;
-  $('owHint').innerHTML='الصق هذا السطر داخل <b class="num">'+esc(o.target)+'</b> في قسم البيانات ثم ارفع الملف إلى GitHub.';
-}
-function renderStudio(){
-  var a=S.app;
-  function slider(k,label,min,max,step){ return '<div class="ctrl"><div class="ctrl-h"><b>'+label+'</b><span class="ctrl-v num" data-val="'+k+'">'+appLabel(k,a[k])+'</span></div><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+a[k]+'" data-app="'+k+'" aria-label="'+label+'"></div>'; }
-  function segRow(k,label,opts){ return '<div class="setrow"><div><b>'+label+'</b></div><div class="segmini">'+opts.map(function(o){ return '<button data-action="app-seg" data-k="'+k+'" data-v="'+o[0]+'"'+(String(a[k])===o[0]?' class="on"':'')+'>'+o[1]+'</button>'; }).join('')+'</div></div>'; }
-  function switchRow(k,label,desc){ return '<div class="setrow"><div><b>'+label+'</b><span class="small mut">'+desc+'</span></div><label class="switch"><input type="checkbox" data-app="'+k+'"'+(a[k]?' checked':'')+' aria-label="'+label+'"><i></i></label></div>'; }
-  $('view').innerHTML=
-    '<div class="vhead in" style="--i:0"><div><h2 class="vtitle">الاستوديو</h2><div class="vsub">صمّم شكل الموقع وأضف ملفاتك — حفظ فوري</div></div></div>'
-    +'<div class="set-grid">'
-    +'<div class="setcard card in" style="--i:1"><h3>'+icon('spark')+'المظهر</h3><div class="presets">'+Object.keys(PRESETS).map(function(k){ return '<button class="btn btn-sm" data-action="preset" data-p="'+k+'">'+PRESETS[k].label+'</button>'; }).join('')+'</div>'
-    +segRow('theme','النمط',[['day','نهاري ☀'],['night','راحة العين 🌙']])
-    +segRow('accent','درجة الأزرق',[['azure','أزرق'],['sky','سماوي'],['indigo','نيلي']])
-    +'</div>'
-    +'<div class="setcard card in" style="--i:2"><h3>'+icon('sliders')+'المعايرة</h3>'
-    +slider('font','حجم الخط',.85,1.25,.01)+slider('radius','استدارة الزوايا',6,24,1)+slider('speed','سرعة الأنيميشن',.5,1.6,.1)
-    +switchRow('motion','الحركة','أنيميشن الدخول واللمعان والشرر')+switchRow('grain','حبيبات الخلفية','ملمس ورقي خفيف')+switchRow('sound','أصوات النظام','نقرات وتنبيهات')+'</div>'
-    +'<div class="setcard card in" style="--i:4"><h3>'+icon('crown')+'أداة المالك ✦ إضافة ملف</h3>'
-    +'<p class="small mut" style="margin-bottom:11px">أنت المالك الوحيد: ولّد سطر الملف هنا، الصقه في قسم البيانات، وارفع الـ PDF إلى GitHub ليظهر للزوار ويحمّلوه.</p>'
-    +'<div class="frow"><div class="field"><label>المادة</label><select class="select full" id="owCourse">'+COURSES.map(function(c){ return '<option value="'+c.id+'">'+esc(c.short)+'</option>'; }).join('')+'</select></div>'
-    +'<div class="field"><label>النوع</label><select class="select full" id="owKind"><option value="lec">محاضرة</option><option value="sec">سكشن</option></select></div></div>'
-    +'<div class="frow"><div class="field"><label>الأسبوع</label><input class="input" id="owWeek" type="number" min="1" value="1"></div>'
-    +'<div class="field"><label>عدد الصفحات</label><input class="input" id="owPages" type="number" min="0" value="0"></div></div>'
-    +'<div class="field"><label>عنوان الملف</label><input class="input" id="owTitle" placeholder="المحاضرة 1 — الدوال"></div>'
-    +'<div class="field"><label>مسار الملف على GitHub</label><div style="display:flex;gap:7px"><input class="input" id="owPath" dir="ltr" style="text-align:left" placeholder="pdf/math1/lec1.pdf"><button class="icon-btn" data-action="ow-auto" title="توليد مسار مقترح">'+icon('wand')+'</button></div></div>'
-    +'<div class="field"><label>الحجم (اختياري)</label><input class="input" id="owSize" dir="ltr" style="text-align:left" placeholder="2.4 MB"></div>'
-    +'<div class="codebox" id="owOut"></div><p class="small mut" id="owHint"></p>'
-    +'<div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-blue" data-action="ow-copy">'+icon('copy')+'نسخ السطر</button><button class="btn" data-action="help">'+icon('help')+'الدليل الكامل</button></div></div>'
-    +'</div>';
-  updateOwnerOut(); save(); enhance($('view'));
 }
 
 /* ─── الشريط المتحرك ─── */
@@ -1210,23 +1178,12 @@ function hijriStr(ts){
 }
 function tick(){ var d=new Date(); $('clock').textContent=hms(d); $('clockDate').textContent=D_FULL.format(d); $('clockHijri').textContent=hijriStr(d); }
 
-function copyText(t){
-  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){ toast('تم نسخ السطر ✓','ok'); },function(){ fallbackCopy(t); }); }
-  else fallbackCopy(t);
-}
-function fallbackCopy(t){
-  var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
-  try{ document.execCommand('copy'); toast('تم نسخ السطر ✓','ok'); }catch(e){ toast('تعذّر النسخ — انسخ يدويًا','bad'); }
-  document.body.removeChild(ta);
-}
-
 /* ─── الإجراءات ─── */
 var Actions={
   tab:function(t){ setTab(t.dataset.tab); },
-  theme:function(){ S.app.theme=S.app.theme==='night'?'day':'night'; applyApp(); save(); AudioKit.tab(); if(S.ui.tab==='studio')renderStudio(); toast(S.app.theme==='night'?'راحة العين مفعلة 🌙':'الوضع النهاري ✦','info',null,2200); },
-  sound:function(){ S.app.sound=!S.app.sound; applyApp(); save(); if(S.app.sound){ AudioKit.unlock(); AudioKit.tick(); } if(S.ui.tab==='studio')renderStudio(); },
-  brand:function(t){ S.app.brand=t.dataset.mode; applyApp(); save(); AudioKit.tab(); if(S.ui.tab==='studio')renderStudio(); },
-  help:function(){ openHelp(); AudioKit.tab(); },
+  theme:function(){ S.app.theme=S.app.theme==='night'?'day':'night'; applyApp(); save(); AudioKit.tab(); toast(S.app.theme==='night'?'راحة العين مفعلة 🌙':'الوضع النهاري ✦','info',null,2200); },
+  sound:function(){ S.app.sound=!S.app.sound; applyApp(); save(); if(S.app.sound){ AudioKit.unlock(); AudioKit.tick(); } },
+  brand:function(t){ S.app.brand=t.dataset.mode; applyApp(); save(); AudioKit.tab(); },
   'course-open':function(t){ openCourse(t.dataset.id); AudioKit.tab(); },
   'drawer-close':function(){ closeDrawer(); },
   'modal-close':function(){ closeModal(); },
@@ -1240,10 +1197,6 @@ var Actions={
     else{ S.ui.secQ=''; S.ui.secC='all'; var q2=$('qSec'); if(q2)q2.value=''; var c2=$('cSec'); if(c2)c2.value='all'; }
     save(); renderRows(kind); AudioKit.pop();
   },
-  'app-seg':function(t){ setApp(t.dataset.k,t.dataset.v); AudioKit.tab(); },
-  preset:function(t){ var p=PRESETS[t.dataset.p]; if(!p)return; Object.assign(S.app,p.app); applyApp(); save(); renderStudio(); AudioKit.chime(); toast('طُبّق نمط «'+p.label+'» ✦','ok'); },
-  'ow-auto':function(){ var cid=$('owCourse').value,kind=$('owKind').value,w=Math.max(1,parseInt($('owWeek').value,10)||1); $('owPath').value='pdf/'+cid+'/'+(kind==='lec'?'lec':'sec')+w+'.pdf'; updateOwnerOut(); AudioKit.tick(); },
-  'ow-copy':function(){ copyText(ownerLine().line); },
   undo:function(t){ var f=undoMap.get(t.dataset.tid); removeToast(t.dataset.tid); if(f)f(); },
   'toast-x':function(t){ removeToast(t.dataset.tid); }
 };
@@ -1258,14 +1211,12 @@ document.addEventListener('input',function(e){
   if(t.dataset&&t.dataset.app!==undefined){ S.app[t.dataset.app]=t.type==='checkbox'?t.checked:parseFloat(t.value); applyApp(); save(); return; }
   if(t.id==='qLec'){ S.ui.lecQ=t.value; save(); renderRows('lec'); return; }
   if(t.id==='qSec'){ S.ui.secQ=t.value; save(); renderRows('sec'); return; }
-  if(t.id&&t.id.indexOf('ow')===0){ updateOwnerOut(); return; }
 });
 document.addEventListener('change',function(e){
   var t=e.target;
   if(!t.dataset)return;
   if(t.dataset.change==='cLec'){ S.ui.lecC=t.value; save(); renderRows('lec'); AudioKit.tab(); return; }
   if(t.dataset.change==='cSec'){ S.ui.secC=t.value; save(); renderRows('sec'); AudioKit.tab(); return; }
-  if(t.id&&t.id.indexOf('ow')===0){ updateOwnerOut(); return; }
 });
 document.addEventListener('keydown',function(e){
   var tag=(e.target.tagName||'').toLowerCase();
@@ -1274,7 +1225,7 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){ if(pdfOpen)closePdf(); else if(modalOpen)closeModal(); else if(drawerOpen)closeDrawer(); return; }
   if(e.key==='F2'){ e.preventDefault(); if(modalOpen||pdfOpen)return; if(S.ui.tab!=='lec'&&S.ui.tab!=='sec')setTab('lec',true); var q=$(S.ui.tab==='lec'?'qLec':'qSec'); if(q){ q.focus(); q.select(); } return; }
   if(e.key==='/'&&!typing){ e.preventDefault(); if(S.ui.tab!=='lec'&&S.ui.tab!=='sec')setTab('lec',true); var q2=$(S.ui.tab==='lec'?'qLec':'qSec'); if(q2)q2.focus(); return; }
-  if(e.altKey&&['1','2','3','4','5'].indexOf(e.key)>=0){ e.preventDefault(); setTab(['home','lec','sec','courses','studio'][+e.key-1]); return; }
+  if(e.altKey&&['1','2','3','4'].indexOf(e.key)>=0){ e.preventDefault(); setTab(['home','lec','sec','courses'][+e.key-1]); return; }
   if((e.key==='Enter'||e.key===' ')&&e.target.classList&&(e.target.classList.contains('file-row')||e.target.classList.contains('c-card'))){ e.preventDefault(); var fn=Actions[e.target.dataset.action]; if(fn)fn(e.target,e); }
 });
 
@@ -1304,7 +1255,7 @@ function buildFromTree(tree){
   });
   FILES=found;
   updateChips(); buildTicker();
-  if(S.ui.tab!=='studio')renderView();
+  renderView();
 }
 function loadFromGitHub(){
   var host=location.hostname;
@@ -1325,7 +1276,7 @@ try{
   loadState();
   $('logoWm').innerHTML=capSVG(560);
   var hash=(location.hash||'').replace('#','');
-  if(['home','lec','sec','courses','studio'].indexOf(hash)>=0)S.ui.tab=hash;
+  if(['home','lec','sec','courses'].indexOf(hash)>=0)S.ui.tab=hash;
   applyApp();
   setTab(S.ui.tab,true);
   updateChips(); buildTicker(); save();
