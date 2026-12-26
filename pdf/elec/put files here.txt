@@ -1,2 +1,0 @@
-Put the elec PDF files in this folder.
-Example: lecture 1.pdf
