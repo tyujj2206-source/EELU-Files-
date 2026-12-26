@@ -889,7 +889,7 @@ function openPdf(kind,cid,w,fromEl){
       ?'<div class="pv-msg">ملفات PowerPoint تُعرض بعد رفع الموقع — استعمل زر «تحميل».</div>'
       :'<iframe title="عارض PowerPoint" src="https://view.officeapps.live.com/op/embed.aspx?src='+encodeURIComponent(new URL(url,location.href).href)+'"></iframe>';
   }
-  else if(location.protocol!=='file:')renderPdfPages(url);
+  else if(location.protocol!=='file:'&&(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent))||navigator.pdfViewerEnabled===false))renderPdfPages(url);
 }
 var PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 function loadPdfJs(){
@@ -901,13 +901,14 @@ function loadPdfJs(){
     document.head.appendChild(sc);
   });
 }
-/* على الموبايل والكمبيوتر: نرسم صفحات الملف داخل الموقع، صفحة صفحة عند الوصول إليها */
+/* على الموبايل: نرسم صفحات الملف داخل الموقع، صفحة صفحة عند الوصول إليها */
 function renderPdfPages(url){
   var frame=$('pdfView').querySelector('.pv-frame');
   var box=document.createElement('div'); box.className='pv-pages';
   box.innerHTML='<div class="pv-msg">جارٍ فتح الملف…</div>';
   frame.innerHTML=''; frame.appendChild(box);
-  loadPdfJs().then(function(){ return pdfjsLib.getDocument(url).promise; }).then(function(doc){
+  loadPdfJs().then(function(){ var CDN='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/';
+    return pdfjsLib.getDocument({url:url,cMapUrl:CDN+'cmaps/',cMapPacked:true,standardFontDataUrl:CDN+'standard_fonts/',useSystemFonts:false}).promise; }).then(function(doc){
     if(!box.isConnected)return;
     return doc.getPage(1).then(function(first){
       var v=first.getViewport({scale:1}), holders=[];
