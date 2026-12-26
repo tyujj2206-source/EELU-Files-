@@ -881,11 +881,10 @@ function openPdf(kind,cid,w,fromEl){
     '<div class="pv-back" data-action="pdf-close"></div>'
     +'<div class="pv-head"><div class="t"><b>'+esc(f.t)+'</b><small>'+esc(c.name)+' ✦ الأسبوع '+f.w+(f.p?' ✦ '+f.p+' صفحة':'')+'</small></div>'
     +'<a class="btn btn-sm" href="'+esc(url)+'" download="'+esc(name)+'">'+icon('dl')+'<span>تحميل</span></a>'
-    +'<a class="btn btn-sm" href="'+esc(url)+'" target="_blank" rel="noopener">'+icon('ext')+'<span>تبويب جديد</span></a>'
     +'<button class="btn btn-sm" data-action="pdf-close">'+icon('x')+'<span>إغلاق</span></button></div>'
     +'<div class="pv-frame"><iframe src="'+esc(url)+'" title="عارض PDF — '+esc(f.t)+'"></iframe></div>';
   $('pdfView').hidden=false; document.body.classList.add('lock'); pdfOpen=true; AudioKit.tick();
-  if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent))||navigator.pdfViewerEnabled===false)renderPdfPages(url);
+  if(location.protocol!=='file:')renderPdfPages(url);
 }
 var PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 function loadPdfJs(){
@@ -897,7 +896,7 @@ function loadPdfJs(){
     document.head.appendChild(sc);
   });
 }
-/* على الموبايل: نرسم صفحات الملف داخل الموقع، صفحة صفحة عند الوصول إليها */
+/* على الموبايل والكمبيوتر: نرسم صفحات الملف داخل الموقع، صفحة صفحة عند الوصول إليها */
 function renderPdfPages(url){
   var frame=$('pdfView').querySelector('.pv-frame');
   var box=document.createElement('div'); box.className='pv-pages';
