@@ -390,6 +390,11 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .pv-head .btn:hover{border-color:var(--sky);background:rgba(56,189,248,.16)}
 .pv-frame{position:relative;flex:1;background:#101a30;animation:fadeIn .4s .1s both}
 .pv-frame iframe{width:100%;height:100%;border:0}
+.pv-frame{min-height:0}
+.pv-pages{position:absolute;inset:0;overflow-y:auto;padding:10px;-webkit-overflow-scrolling:touch}
+.pv-page{width:100%;max-width:900px;margin:0 auto 10px;background:#fff}
+.pv-page canvas{display:block;width:100%;height:100%}
+.pv-msg{color:#eaf2ff;text-align:center;padding:40px 16px}
 
 /* ─── الاستوديو ─── */
 .set-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -472,7 +477,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .eyebrow{display:none}
   .chip{display:none}
   .clockbox{min-width:60px}.clock{font-size:14px}.clockdate,.clockhijri{display:none}
-  .tbtn .tbtn-t{display:none}
+  .tbtn .tbtn-t{display:inline}
   .nav{top:auto;bottom:0;height:60px;padding:0 6px;justify-content:space-around;border-top:1px solid var(--line2);border-bottom:0;box-shadow:0 -6px 20px rgba(20,45,90,.12)}
   .tab{flex-direction:column;gap:2px;font-size:9.5px;padding:6px 8px;flex:1;border-radius:calc(var(--rad) * .62)}
   .tab svg{width:19px;height:19px}
@@ -498,6 +503,9 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+.brand-cap{animation:capMove calc(3s * var(--sp)) ease-in-out infinite;transform-origin:50% 60%}
+.topbar{justify-content:space-between}
+@keyframes capMove{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-4px) rotate(6deg) scale(1.08)}}
 </style>
 </head>
 <body>
@@ -528,19 +536,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 <div id="app">
   <header class="topbar">
     <div class="brand" id="brandBox"></div>
-    <div class="top-tag">بوابة ملفات الطالب<br>الفصل الأول 2026/2027</div>
     <div class="top-status">
-      <span class="chip" id="chipLec" title="محاضرات متوفرة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/></svg><span class="chip-t">محاضرة</span><span class="num" id="nLec">0</span></span>
-      <span class="chip" id="chipSec" title="سكاشن متوفرة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 17l9 5 9-5"/></svg><span class="chip-t">سكشن</span><span class="num" id="nSec">0</span></span>
-      <a class="tbtn" id="quizBtn" href="https://moodlelms.eelu.edu.eg/mod/questionnaire/view.php?id=20406" target="_blank" rel="noopener" title="استبيان قياس رضا الطلاب"></a>
-      <button class="tbtn" id="soundBtn" data-action="sound" title="كتم / تشغيل الأصوات"></button>
-      <button class="tbtn" id="themeBtn" data-action="theme" title="راحة العين — وضع ليلي مريح"></button>
-      <div class="seg" id="brandSeg" title="شكل الهوية في الشريط">
-        <button data-action="brand" data-mode="logo" id="segLogo">الشعار</button>
-        <button data-action="brand" data-mode="text" id="segText">النص</button>
-      </div>
-      <button class="tbtn" data-action="help" title="كيف أضيف ملفات PDF؟" id="helpBtn"></button>
-      <div class="clockbox"><span class="clock" id="clock">--:--:--</span><span class="clockdate" id="clockDate"></span><span class="clockhijri" id="clockHijri"></span></div>
+      <button class="tbtn" id="themeBtn" data-action="theme"></button>
     </div>
   </header>
 
@@ -789,20 +786,10 @@ function applyApp(){
 }
 function appLabel(k,v){ if(k==='font')return Math.round(v*100)+'٪'; if(k==='radius')return v+'px'; if(k==='speed')return Number(v).toFixed(1)+'×'; return String(v); }
 function setApp(k,v){ S.app[k]=v; applyApp(); save(); if(S.ui.tab==='studio'&&(k==='theme'||k==='accent'))renderView(); }
-function renderBrand(){
-  var box=$('brandBox');
-  box.innerHTML=(S.app.brand==='logo'?capSVG(42):'<span style="color:var(--sky)">'+icon('cap',1.7)+'</span>')
-    +'<div class="brand-txt"><span class="brand-name">EELU</span><span class="eyebrow">E-LEARNING ✦ FILES HUB</span></div>';
-  var cw=box.querySelector('svg'); if(cw&&S.app.brand!=='logo'){ cw.style.width='26px'; cw.style.height='26px'; }
-  $('segLogo').classList.toggle('on',S.app.brand==='logo');
-  $('segText').classList.toggle('on',S.app.brand==='text');
-}
+function renderBrand(){ $('brandBox').innerHTML=capSVG(42); }
 function renderTopBtns(){
-  $('soundBtn').innerHTML=icon(S.app.sound?'vol':'volx')+'<span class="tbtn-t">'+(S.app.sound?'الصوت':'صامت')+'</span>';
-  $('soundBtn').classList.toggle('off',!S.app.sound);
-  $('themeBtn').innerHTML=icon(S.app.theme==='night'?'sun':'moon')+'<span class="tbtn-t">راحة العين</span>';
-  $('quizBtn').innerHTML=icon('clip')+'<span class="tbtn-t">الاستبيان</span>';
-  $('helpBtn').innerHTML=icon('help');
+  var night=S.app.theme==='night';
+  $('themeBtn').innerHTML=icon(night?'sun':'moon')+'<span class="tbtn-t">'+(night?'الوضع النهاري':'الوضع الليلي')+'</span>';
 }
 
 /* ─── توست وتراجع ─── */
@@ -852,15 +839,7 @@ function buildOd(el){
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ col.style.transform='translateY(-'+(+d)+'em)'; }); });
   });
 }
-function updateChips(){
-  var av=available();
-  var lec=av.filter(function(x){return x.kind==='lec';}).length;
-  var sec=av.filter(function(x){return x.kind==='sec';}).length;
-  [['nLec',lec,'chipLec'],['nSec',sec,'chipSec']].forEach(function(t){
-    var el=$(t[0]);
-    if(el.textContent!==String(t[1])){ el.textContent=t[1]; bump($(t[2])); }
-  });
-}
+function updateChips(){}
 
 /* ─── تعزيز ما بعد العرض: كشف/إمالة/أشرطة/أودومتر/سبوتلايت ─── */
 var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){ es.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('rev-in'); io.unobserve(en.target); } }); },{threshold:.08,rootMargin:'0px 0px -6% 0px'}):null;
@@ -906,6 +885,51 @@ function openPdf(kind,cid,w,fromEl){
     +'<button class="btn btn-sm" data-action="pdf-close">'+icon('x')+'<span>إغلاق</span></button></div>'
     +'<div class="pv-frame"><iframe src="'+esc(url)+'" title="عارض PDF — '+esc(f.t)+'"></iframe></div>';
   $('pdfView').hidden=false; document.body.classList.add('lock'); pdfOpen=true; AudioKit.tick();
+  if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent))||navigator.pdfViewerEnabled===false)renderPdfPages(url);
+}
+var PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+function loadPdfJs(){
+  return new Promise(function(ok,no){
+    if(window.pdfjsLib)return ok();
+    var sc=document.createElement('script'); sc.src=PDFJS+'pdf.min.js';
+    sc.onload=function(){ pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js'; ok(); };
+    sc.onerror=function(){ sc.remove(); no(); };
+    document.head.appendChild(sc);
+  });
+}
+/* على الموبايل: نرسم صفحات الملف داخل الموقع، صفحة صفحة عند الوصول إليها */
+function renderPdfPages(url){
+  var frame=$('pdfView').querySelector('.pv-frame');
+  var box=document.createElement('div'); box.className='pv-pages';
+  box.innerHTML='<div class="pv-msg">جارٍ فتح الملف…</div>';
+  frame.innerHTML=''; frame.appendChild(box);
+  loadPdfJs().then(function(){ return pdfjsLib.getDocument(url).promise; }).then(function(doc){
+    if(!box.isConnected)return;
+    return doc.getPage(1).then(function(first){
+      var v=first.getViewport({scale:1}), holders=[];
+      box.innerHTML='';
+      for(var i=1;i<=doc.numPages;i++){
+        var h=document.createElement('div'); h.className='pv-page'; h.dataset.n=i;
+        h.style.aspectRatio=v.width+'/'+v.height; box.appendChild(h); holders.push(h);
+      }
+      var io=new IntersectionObserver(function(es){
+        es.forEach(function(en){
+          var h=en.target;
+          if(!en.isIntersecting){ h.innerHTML=''; return; }
+          if(h.firstChild)return;
+          var cv=document.createElement('canvas'); h.appendChild(cv);
+          doc.getPage(+h.dataset.n).then(function(pg){
+            var base=pg.getViewport({scale:1});
+            var vp=pg.getViewport({scale:h.clientWidth*Math.min(window.devicePixelRatio||1,2)/base.width});
+            h.style.aspectRatio=base.width+'/'+base.height;
+            cv.width=vp.width; cv.height=vp.height;
+            return pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+          }).catch(function(){});
+        });
+      },{root:box,rootMargin:'600px 0px'});
+      holders.forEach(function(h){ io.observe(h); });
+    });
+  }).catch(function(){ if(box.isConnected)box.innerHTML='<div class="pv-msg">تعذّر عرض الملف هنا — استعمل زر «تحميل» بالأعلى.</div>'; });
 }
 function closePdf(){
   if(!pdfOpen)return;
@@ -1132,7 +1156,7 @@ function renderStudio(){
     +'<div class="setcard card in" style="--i:1"><h3>'+icon('spark')+'المظهر</h3><div class="presets">'+Object.keys(PRESETS).map(function(k){ return '<button class="btn btn-sm" data-action="preset" data-p="'+k+'">'+PRESETS[k].label+'</button>'; }).join('')+'</div>'
     +segRow('theme','النمط',[['day','نهاري ☀'],['night','راحة العين 🌙']])
     +segRow('accent','درجة الأزرق',[['azure','أزرق'],['sky','سماوي'],['indigo','نيلي']])
-    +segRow('brand','الهوية في الشريط',[['logo','الشعار'],['text','النص']])+'</div>'
+    +'</div>'
     +'<div class="setcard card in" style="--i:2"><h3>'+icon('sliders')+'المعايرة</h3>'
     +slider('font','حجم الخط',.85,1.25,.01)+slider('radius','استدارة الزوايا',6,24,1)+slider('speed','سرعة الأنيميشن',.5,1.6,.1)
     +switchRow('motion','الحركة','أنيميشن الدخول واللمعان والشرر')+switchRow('grain','حبيبات الخلفية','ملمس ورقي خفيف')+switchRow('sound','أصوات النظام','نقرات وتنبيهات')+'</div>'
@@ -1159,7 +1183,6 @@ function buildTicker(){
     var X=FILES[c.id].sections.filter(function(f){return f.f;}).length;
     items.push('<span><b>'+esc(c.short)+'</b> · '+L+' محاضرة · '+X+' سكشن</span>');
   });
-  items.push('<span>استبيان قياس رضا الطلاب متاح الآن — من زر الاستبيان بالأعلى ✦</span>');
   var html=items.join('<span>✦</span>');
   $('tickerTrack').innerHTML=html+'<span>✦</span>'+html+'<span>✦</span>';
 }
@@ -1250,6 +1273,47 @@ document.addEventListener('keydown',function(e){
   if((e.key==='Enter'||e.key===' ')&&e.target.classList&&(e.target.classList.contains('file-row')||e.target.classList.contains('c-card'))){ e.preventDefault(); var fn=Actions[e.target.dataset.action]; if(fn)fn(e.target,e); }
 });
 
+/* ─── قراءة الملفات تلقائيًا من GitHub ─── */
+var TREE_KEY='eelu.tree';
+function buildFromTree(tree){
+  var found={}, n=0;
+  COURSES.forEach(function(c){ found[c.id]={lectures:[],sections:[]}; });
+  tree.forEach(function(it){
+    var m=/^pdf\/([^\/]+)\/([^\/]+)\.pdf$/i.exec(it.path);
+    if(!m||!courseById(m[1].toLowerCase()))return;
+    var cid=m[1].toLowerCase(), name=m[2];
+    var isSec=/sec|سكشن/i.test(name), num=/\d+/.exec(name);
+    found[cid][isSec?'sections':'lectures'].push({
+      w:num?+num[0]:0, t:name.charAt(0).toUpperCase()+name.slice(1),
+      f:it.path.split('/').map(encodeURIComponent).join('/'),
+      s:it.size>=1048576?(it.size/1048576).toFixed(1)+' MB':Math.ceil(it.size/1024)+' KB'
+    });
+    n++;
+  });
+  if(!n)return;
+  Object.keys(found).forEach(function(cid){
+    ['lectures','sections'].forEach(function(k){
+      var used={};
+      found[cid][k].sort(function(a,b){ return a.w-b.w||a.t.localeCompare(b.t); });
+      found[cid][k].forEach(function(f){ var w=f.w||1; while(used[w])w++; used[w]=1; f.w=w; });
+    });
+  });
+  FILES=found;
+  updateChips(); buildTicker();
+  if(S.ui.tab!=='studio')renderView();
+}
+function loadFromGitHub(){
+  var host=location.hostname;
+  if(!/\.github\.io$/i.test(host))return;
+  var owner=host.split('.')[0], repo=location.pathname.split('/')[1];
+  if(!repo||/\.html?$/i.test(repo))repo=host;
+  try{ var c=JSON.parse(localStorage.getItem(TREE_KEY+location.pathname)); if(c)buildFromTree(c); }catch(e){}
+  fetch('https://api.github.com/repos/'+owner+'/'+repo+'/git/trees/HEAD?recursive=1')
+    .then(function(r){ if(!r.ok)throw new Error(r.status); return r.json(); })
+    .then(function(d){ try{ localStorage.setItem(TREE_KEY+location.pathname,JSON.stringify(d.tree)); }catch(e){} buildFromTree(d.tree); })
+    .catch(function(){ toast('تعذّر تحديث قائمة الملفات — جرّب بعد قليل','bad'); });
+}
+
 /* ─── الإقلاع ─── */
 var errOnce=false;
 window.addEventListener('error',function(){ if(errOnce)return; errOnce=true; try{ toast('حدث خطأ غير متوقع — الموقع مستمر بالعمل','bad'); }catch(e){} });
@@ -1260,7 +1324,8 @@ try{
   if(['home','lec','sec','courses','studio'].indexOf(hash)>=0)S.ui.tab=hash;
   applyApp();
   setTab(S.ui.tab,true);
-  updateChips(); buildTicker(); tick(); setInterval(tick,1000); save();
+  updateChips(); buildTicker(); save();
+  loadFromGitHub();
   setTimeout(function(){
     var b=$('boot'); if(!b)return;
     b.classList.add('done'); setTimeout(function(){ if(b.parentNode)b.parentNode.removeChild(b); },650);
