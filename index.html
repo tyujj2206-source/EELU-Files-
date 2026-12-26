@@ -7,8 +7,9 @@
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://view.officeapps.live.com">
+<link rel="preconnect" href="https://api.github.com">
 <title>EELU — ملفات المقررات والمحاضرات</title>
-<meta name="description" content="بوابة ملفات الجامعة المصرية للتعلم الإلكتروني EELU — محاضرات وسكاشن PDF و PowerPoint بأعلى جودة على الهاتف والكمبيوتر.">
+<meta name="description" content="بوابة ملفات الجامعة المصرية للتعلم الإلكتروني EELU — محاضرات وسكاشن PDF و PowerPoint تُقرأ تلقائيًا من GitHub وتُعرض بأعلى جودة.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M60 18L10 44l50 26 50-26z' fill='%232563eb'/%3E%3Cpath d='M30 56v22c0 12 13 19 30 19s30-7 30-19V56' fill='%231e40af'/%3E%3Cpath d='M110 44v28' stroke='%2338bdf8' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='110' cy='78' r='6' fill='%2338bdf8'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/thmanyah-sans">
 <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/thmanyah-serif-display">
@@ -111,6 +112,8 @@ h1,h2,h3{font-family:var(--disp);letter-spacing:.2px}
 .tbtn{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#dce8fb;padding:7px 11px;border-radius:20px;border:1px solid rgba(56,189,248,.32);background:rgba(255,255,255,.05);transition:.18s;white-space:nowrap;position:relative;overflow:hidden}
 .tbtn:hover{border-color:var(--sky);background:rgba(56,189,248,.14);transform:translateY(-1px)}
 .tbtn svg{width:14px;height:14px;color:var(--sky)}
+.tbtn .gh-n{background:var(--sky);color:#04102a;border-radius:999px;padding:0 7px;font-size:10.5px;font-weight:800}
+.tbtn.busy svg{animation:spinStar .8s linear infinite}
 #themeBtn svg{animation:spinStar calc(8s * var(--sp)) linear infinite}
 .nav{position:fixed;top:62px;inset-inline:0;height:52px;z-index:55;display:flex;align-items:center;gap:5px;padding:0 18px;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 4px 18px rgba(20,45,90,.06)}
 .tab{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--ink2);padding:9px 15px;border-radius:calc(var(--rad) * .72);transition:.18s;position:relative;overflow:hidden}
@@ -157,6 +160,8 @@ h1,h2,h3{font-family:var(--disp);letter-spacing:.2px}
 .hero-sub{font-size:13.5px;color:var(--muted);max-width:640px;margin:0 auto 16px;line-height:1.9;position:relative}
 .hero-cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;position:relative}
 .hero-cta .btn-blue{animation:breath calc(3s * var(--sp)) ease-in-out infinite}
+.src-line{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:11.5px;font-weight:700;color:var(--accInk);background:var(--accT);border:1px solid var(--line2);border-radius:999px;padding:5px 14px;position:relative}
+.src-line svg{width:13px;height:13px}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:15px}
 .kpi{padding:14px 16px;display:flex;flex-direction:column;gap:2px;position:relative;overflow:hidden}
 .kpi::before{content:"";position:absolute;top:0;inset-inline-start:0;width:100%;height:3px;background:linear-gradient(90deg,var(--acc),var(--sky),var(--acc));background-size:200% 100%;animation:gradShift calc(5s * var(--sp)) linear infinite}
@@ -253,7 +258,6 @@ h1,h2,h3{font-family:var(--disp);letter-spacing:.2px}
 .modal-body{padding:19px;overflow-y:auto;min-height:0}
 .modal-foot{display:flex;gap:9px;padding:14px 19px;border-top:1px solid var(--line);background:var(--surface2);flex:none}
 .modal-foot .btn{flex:1}
-/* ─── العارض عالي الجودة ─── */
 #pdfView{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:#0d1526}
 #pdfView:fullscreen{background:#0d1526}
 .pv-back{position:absolute;inset:0;background:rgba(4,10,24,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fadeIn .25s}
@@ -270,7 +274,7 @@ h1,h2,h3{font-family:var(--disp);letter-spacing:.2px}
 .pv-stage.grab{cursor:grabbing;user-select:none}
 .pv-pages{width:100%;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:12px}
 .pv-page{position:relative;width:100%;background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.4)}
-.pv-page canvas{display:block;width:100%;height:100%;image-rendering:auto}
+.pv-page canvas{display:block;width:100%;height:100%}
 .pv-spin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;color:#5d6f8c;font-size:12px}
 .pv-hud{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(8,18,38,.82);color:#eaf2ff;border:1px solid rgba(56,189,248,.4);border-radius:999px;padding:5px 16px;font-size:12px;font-weight:700;pointer-events:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:4;font-variant-numeric:tabular-nums}
 .pv-office{padding:0}
@@ -316,7 +320,7 @@ h1,h2,h3{font-family:var(--disp);letter-spacing:.2px}
 .legacy .en{direction:ltr;font-size:12px;color:#8ea6cc;margin-top:8px}
 .btn:hover svg,.tbtn:hover svg{animation:wiggle .5s ease}
 @keyframes wiggle{30%{transform:rotate(-12deg) scale(1.15)}65%{transform:rotate(10deg)}}
-@media (max-width:1100px){.nav-end{display:none}.chip .chip-t{display:none}}
+@media (max-width:1100px){.nav-end{display:none}}
 @media (max-width:980px){.kpis{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:860px){
   .topbar{height:56px;padding:0 12px;gap:8px}
@@ -334,6 +338,7 @@ h1,h2,h3{font-family:var(--disp);letter-spacing:.2px}
   .pv-head .t{min-width:100%}
   .pv-tools{width:100%;justify-content:center}
   .pv-pages{padding:8px;gap:8px}
+  .tbtn .tbtn-t{display:none}
 }
 @media (max-width:560px){
   .kpis{gap:8px}.kpi{padding:11px 12px}.stat-v{font-size:21px}
@@ -367,7 +372,7 @@ h1,h2,h3{font-family:var(--disp);letter-spacing:.2px}
     <div class="boot-name">EELU</div>
     <div class="boot-tag">الجامعة المصرية للتعلم الإلكتروني</div>
     <div class="boot-eyebrow">E-LEARNING UNIVERSITY ✦ FILES HUB</div>
-    <div class="boot-sub">بوابة المحاضرات والسكاشن — عرض بأعلى جودة</div>
+    <div class="boot-sub">بوابة المحاضرات والسكاشن — تُقرأ من GitHub تلقائيًا</div>
     <div class="boot-loader"><i></i></div>
     <noscript><div class="legacy"><b>فعّل JavaScript لتشغيل الموقع</b></div></noscript>
   </div>
@@ -376,7 +381,10 @@ h1,h2,h3{font-family:var(--disp);letter-spacing:.2px}
 <div id="app">
   <header class="topbar">
     <div class="brand" id="brandBox"></div>
-    <div class="top-status"><button class="tbtn" id="themeBtn" data-action="theme"></button></div>
+    <div class="top-status">
+      <button class="tbtn" id="ghBtn" data-action="gh-refresh" title="تحديث قائمة الملفات من GitHub"></button>
+      <button class="tbtn" id="themeBtn" data-action="theme"></button>
+    </div>
   </header>
 
   <nav class="nav" id="navTabs" aria-label="أقسام الموقع">
@@ -391,8 +399,8 @@ h1,h2,h3{font-family:var(--disp);letter-spacing:.2px}
     <div class="view" id="view"></div>
     <div class="ticker" aria-hidden="true"><div class="marq" id="tickerTrack" dir="ltr"></div></div>
     <footer class="foot">
-      <span><b>EELU Files Hub v3.1</b> ✦ الفصل الأول 2026/2027</span>
-      <span>الخط: ثمانية ✦ عرض PDF / PowerPoint بأعلى جودة</span>
+      <span><b>EELU Files Hub v3.2</b> ✦ الفصل الأول 2026/2027</span>
+      <span>الخط: ثمانية ✦ الملفات تُقرأ تلقائيًا من مستودع GitHub</span>
     </footer>
   </main>
 </div>
@@ -435,6 +443,7 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ ret
 function clamp(n,a,b){ return Math.min(b,Math.max(a,n)); }
 function pad(n){ return (n<10?'0':'')+n; }
 function norm(s){ return String(s||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').trim(); }
+function normKey(s){ return norm(s).replace(/[\s_\-.\/\\]+/g,''); }
 var _uid=0; function uid(){ return 'u'+(++_uid); }
 
 var IC={
@@ -466,6 +475,8 @@ var IC={
   scales:'<path d="M12 3v18M8 21h8M12 6h7M12 6H5"/><path d="M5 6l-2.5 6a3 3 0 0 0 5 0zM19 6l-2.5 6a3 3 0 0 0 5 0z"/>',
   circuit:'<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l2 2M19 19l-2-2M19 5l-2 2M5 19l2-2"/>',
   graph:'<circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M7 7.5l4 8M17 7.5l-4 8M7.4 6h9.2"/>',
+  db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  refresh:'<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v5h-5"/>',
   zin:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/>',
   zout:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6"/>',
   fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
@@ -498,13 +509,20 @@ var AudioKit={ctx:null,master:null,
   tick:function(){ this.tone(880,660,.06,'triangle',.16); },
   pop:function(){ this.tone(520,300,.07,'sine',.14); },
   tab:function(){ this.tone(340,300,.045,'sine',.08); },
-  buzz:function(){ this.tone(150,110,.14,'square',.1); }
+  buzz:function(){ this.tone(150,110,.14,'square',.1); },
+  chime:function(){ var self=this; [660,880,1320].forEach(function(f,i){ self.tone(f,f*.99,.24,'sine',.14,i*.085); }); this.tone(1760,1750,.3,'triangle',.06,.26); }
 };
 function unlockOnce(){ AudioKit.unlock(); if(AudioKit.ctx&&AudioKit.ctx.state==='suspended')AudioKit.ctx.resume(); }
 document.addEventListener('pointerdown',unlockOnce,{passive:true});
 document.addEventListener('keydown',unlockOnce);
 
-/* ═══════════════ البيانات — المالك يعدّل من هنا فقط ═══════════════ */
+/* ═══════════════ إعدادات المالك ═══════════════
+   GH_REPO: اكتبه بصيغة "owner/repo" فقط إذا كان الموقع على نطاق مخصص
+   أو تريد اختبار القراءة محليًا. اتركه فارغًا ليُكتشف تلقائيًا من github.io.
+   الملفات تُقرأ تلقائيًا من المستودع: أي ملف .pdf / .ppt / .pptx داخل أي مجلد.
+   المطابقة تتم باسم المجلد أو الملف مقابل رمز المادة أو اسمها (عربي/إنجليزي).
+============================================================ */
+var GH_REPO='';
 var EELU_LINKS=[
   {t:'موقع الجامعة الرسمي', m:'eelu.edu.eg', u:'https://www.eelu.edu.eg/', ic:'globe'},
   {t:'البريد الجامعي', m:'Outlook — Office 365', u:'https://login.microsoftonline.com/', ic:'mail'},
@@ -513,31 +531,18 @@ var EELU_LINKS=[
   {t:'تواصل معنا', m:'Contact Us — EELU', u:'http://www.eelu.edu.eg/en/about-the-university/contact-us', ic:'help'}
 ];
 var COURSES=[
-  {id:'eng',  name:'McGrawHill English Course', short:'English', code:'Level 02 / Round 04', teacher:'', ic:'aa'},
-  {id:'trw',  name:'Technical Report Writing', short:'Technical Report Writing', code:'HU11110644', teacher:'Yasser Mohamed Abd elqawi', ic:'doc'},
-  {id:'math1',name:'Mathematics 1', short:'Mathematics 1', code:'MA11110644', teacher:'', ic:'sigma'},
-  {id:'math0',name:'Mathematics - 0', short:'Mathematics 0', code:'BMA00110644', teacher:'', ic:'sigma'},
-  {id:'itc',  name:'Introduction to Computers', short:'Introduction to Computers', code:'IT11010644', teacher:'', ic:'monitor'},
-  {id:'hr',   name:'Human Rights', short:'Human Rights', code:'HU11310644', teacher:'Mahmoud Bassiouni', ic:'scales'},
-  {id:'elec', name:'Electronics', short:'Electronics', code:'IT11110644', teacher:'', ic:'circuit'},
-  {id:'dm',   name:'Discrete Mathematics', short:'Discrete Mathematics', code:'MA11210644', teacher:'', ic:'graph'}
+  {id:'eng',  name:'McGrawHill English Course', short:'English', code:'Level 02 / Round 04', teacher:'', ic:'aa', aliases:['english','eng','mcgrawhill','level02']},
+  {id:'trw',  name:'Technical Report Writing', short:'Technical Report Writing', code:'HU11110644', teacher:'Yasser Mohamed Abd elqawi', ic:'doc', aliases:['trw','report','writing','technicalreport']},
+  {id:'math1',name:'Mathematics 1', short:'Mathematics 1', code:'MA11110644', teacher:'', ic:'sigma', aliases:['math1','mathematics1','maths1','رياضيات1']},
+  {id:'math0',name:'Mathematics - 0', short:'Mathematics 0', code:'BMA00110644', teacher:'', ic:'sigma', aliases:['math0','mathematics0','maths0','رياضيات0']},
+  {id:'itc',  name:'Introduction to Computers', short:'Introduction to Computers', code:'IT11010644', teacher:'', ic:'monitor', aliases:['itc','computers','computer','introductiontocomputers','حاسب']},
+  {id:'hr',   name:'Human Rights', short:'Human Rights', code:'HU11310644', teacher:'Mahmoud Bassiouni', ic:'scales', aliases:['hr','humanrights','rights','حقوق']},
+  {id:'elec', name:'Electronics', short:'Electronics', code:'IT11110644', teacher:'', ic:'circuit', aliases:['elec','electronics','الكترونيات']},
+  {id:'dm',   name:'Discrete Mathematics', short:'Discrete Mathematics', code:'MA11210644', teacher:'', ic:'graph', aliases:['dm','discrete','discretemathematics','متقطعة']}
 ];
-var FILES={
-  eng:{lectures:[],sections:[]},
-  trw:{lectures:[],sections:[]},
-  math1:{lectures:[
-    {w:1, t:'Lecture 1', f:'pdf/math1/lecture 1.pdf', s:'0.98 MB'},
-    {w:2, t:'Lecture 2', f:'pdf/math1/lecture 2.pdf', s:'826 KB'},
-    {w:3, t:'Lecture 3', f:'pdf/math1/lecture 3.pdf', s:'897 KB'},
-    {w:4, t:'Lecture 4', f:'pdf/math1/lecture 4.pdf', s:'0.98 MB'}
-  ],sections:[]},
-  math0:{lectures:[],sections:[]},
-  itc:{lectures:[],sections:[]},
-  hr:{lectures:[],sections:[]},
-  elec:{lectures:[],sections:[]},
-  dm:{lectures:[],sections:[]}
-};
-/* ═══════════════ نهاية قسم البيانات ═══════════════ */
+var FILES={};
+COURSES.forEach(function(c){ FILES[c.id]={lectures:[],sections:[]}; });
+/* ═══════════════ نهاية قسم الإعدادات ═══════════════ */
 
 function courseById(id){ return COURSES.find(function(c){return c.id===id;}); }
 function kindArr(cid,kind){ return FILES[cid][kind==='lec'?'lectures':'sections']; }
@@ -559,6 +564,7 @@ var KEY='eelu.files.v3';
 var ACCENTS={azure:{acc:'#2563eb',acc2:'#60a5fa',accD:'#1e40af',sky:'#38bdf8'}};
 function defApp(){ return {theme:'day',accent:'azure',font:1,radius:16,speed:1,motion:true,grain:true,sound:true,coach:0}; }
 var S={app:defApp(),ui:{tab:'home',lecQ:'',lecC:'all',secQ:'',secC:'all'}};
+var GH_COUNT=0, GH_BUSY=false;
 function loadState(){
   var raw=null;
   try{ var t=localStorage.getItem(KEY); if(t)raw=JSON.parse(t); }catch(e){}
@@ -594,6 +600,9 @@ function renderBrand(){ $('brandBox').innerHTML=capSVG(42); }
 function renderTopBtns(){
   var night=S.app.theme==='night';
   $('themeBtn').innerHTML=icon(night?'sun':'moon')+'<span class="tbtn-t">'+(night?'الوضع النهاري':'الوضع الليلي')+'</span>';
+  var gh=$('ghBtn');
+  gh.innerHTML=icon('refresh')+'<span class="tbtn-t">GitHub</span>'+(GH_COUNT?'<span class="gh-n num">'+GH_COUNT+'</span>':'');
+  gh.classList.toggle('busy',GH_BUSY);
 }
 
 var toastN=0;
@@ -645,7 +654,7 @@ function enhance(root){
   if(hero){ hero.addEventListener('pointermove',function(e){ var r=hero.getBoundingClientRect(); hero.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%'); hero.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%'); }); }
 }
 
-/* ═══════════════ العارض عالي الجودة (PDF + PowerPoint) ═══════════════ */
+/* ─── العارض عالي الجودة ─── */
 var PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 function loadPdfJs(){
   return new Promise(function(ok,no){
@@ -671,8 +680,6 @@ setTimeout(function(){ if(location.protocol!=='file:')loadPdfJs().catch(function
 
 var PV=null, pdfOpen=false, pdfLastFocus=null;
 function newPV(){ return {zoom:1,rot:0,quality:'auto',doc:null,url:'',kind:'',cid:'',title:'',course:'',w:0,holders:[],stage:null,box:null,cur:1,renderT:null,io:null,slide:1,viewer:'office',pts:new Map(),pinch0:0,z0:1,pan:null}; }
-
-/* أعلى دقة ممكنة مع حماية ذاكرة Canvas على الهاتف */
 function hiScale(base,cssW){
   var dpr=window.devicePixelRatio||1;
   var target=PV.quality==='max'?clamp(Math.max(dpr,3),3,4):clamp(Math.max(dpr,2),2,3);
@@ -733,9 +740,7 @@ function mountPdf(f,name){
       $('pvHud').hidden=false;
       PV.io=new IntersectionObserver(function(es){ es.forEach(function(en){ if(en.isIntersecting)renderPage(en.target); }); },{root:stage,rootMargin:'700px 0px'});
       PV.holders.forEach(function(h){ PV.io.observe(h); });
-      bindStage();
-      renderVisible(true);
-      updateHud();
+      bindStage(); renderVisible(true); updateHud();
     });
   }).catch(function(){
     if(PV&&PV.box)PV.box.innerHTML='<div class="pv-msg">تعذّر فتح الملف هنا — استعمل زر «تحميل» بالأعلى.<br><br><iframe title="'+esc(f.t)+'" style="width:100%;height:70vh;border:0;background:#fff" src="'+esc(f.f)+'"></iframe></div>';
@@ -865,7 +870,6 @@ document.addEventListener('pointerdown',function(e){
   if(row&&!e.target.closest('a')&&location.protocol!=='file:'&&/\.pdf$/i.test(row.dataset.f))getPdf(row.dataset.f).catch(function(){});
 },{passive:true});
 
-/* ─── صفوف الملفات ─── */
 function fileRowHTML(x,i,mini){
   var f=x.f, c=courseById(x.cid), has=!!f.f;
   var kindLabel=x.kind==='lec'?'محاضرة':'سكشن';
@@ -881,7 +885,6 @@ function fileRowHTML(x,i,mini){
     +'<div class="f-act"><a class="icon-btn sm" href="'+esc(f.f)+'" download="'+x.cid+'-w'+f.w+'-'+(x.kind==='lec'?'lecture':'section')+'.'+f.f.split('.').pop()+'" title="تحميل" aria-label="تحميل '+esc(f.t)+'">'+icon('dl')+'</a>'+(mini?'':'<span class="icon-btn sm hide-m" style="pointer-events:none;color:var(--accInk)">'+icon('doc')+'</span>')+'<span class="go icon-btn sm" style="pointer-events:none">'+icon('arrow')+'</span></div></div>';
 }
 
-/* ─── الدُرج ─── */
 var drawerOpen=false, drawerCid=null, drawerLastFocus=null;
 function openDrawer(title,body,foot){
   if(!drawerOpen)drawerLastFocus=document.activeElement;
@@ -964,9 +967,11 @@ function renderHome(){
     '<section class="hero card rev" style="--i:0"><div class="sheen"></div>'
     +'<div class="hero-cap">'+capSVG(132).replace('class="brand-cap" style="height:132px"','')+'</div>'
     +'<h2>كل <span class="grad-text">المحاضرات</span> والسكاشن<br>في مكان واحد.</h2>'
-    +'<p class="hero-sub">ملفات PDF و PowerPoint الرسمية لمقرراتك في الجامعة المصرية للتعلم الإلكتروني — عرض بأعلى جودة على الهاتف والكمبيوتر، بدون تسجيل دخول.</p>'
+    +'<p class="hero-sub">ملفات PDF و PowerPoint الرسمية لمقرراتك في الجامعة المصرية للتعلم الإلكتروني — تُقرأ تلقائيًا من GitHub وتُعرض بأعلى جودة على الهاتف والكمبيوتر.</p>'
     +'<div class="hero-cta"><button class="btn btn-blue btn-xl" data-action="tab" data-tab="lec">'+icon('cap')+'تصفّح المحاضرات</button>'
-    +'<button class="btn btn-navy btn-xl" data-action="tab" data-tab="sec">'+icon('layers')+'السكاشن</button></div></section>'
+    +'<button class="btn btn-navy btn-xl" data-action="tab" data-tab="sec">'+icon('layers')+'السكاشن</button>'
+    +'<button class="btn btn-xl" data-action="gh-refresh">'+icon('refresh')+'تحديث من GitHub</button></div>'
+    +'<div class="src-line">'+icon('db')+'<span>'+(GH_COUNT?'مصدر الملفات: GitHub ✦ '+GH_COUNT+' ملفًا':'مصدر الملفات: GitHub ✦ بانتظار القراءة')+'</span></div></section>'
     +'<div class="kpis rev" style="--i:1">'
     +'<div class="kpi card tilt"><span class="stat-l">'+icon('doc')+'ملف متوفر الآن</span><span class="stat-v"><span class="od" data-n="'+total+'"></span></span><span class="stat-s">من '+allEntries().length+' ملفًا مجدولًا</span></div>'
     +'<div class="kpi card tilt"><span class="stat-l">'+icon('cap')+'محاضرات</span><span class="stat-v"><span class="od" data-n="'+lecN+'"></span></span><span class="stat-s">'+COURSES.length+' مقررات مسجّلة</span></div>'
@@ -977,7 +982,7 @@ function renderHome(){
       return '<a class="q-card card tilt" style="--i:'+(i+3)+'" href="'+esc(l.u)+'" target="_blank" rel="noopener"><div class="q-ic">'+icon(l.ic)+'</div><div style="min-width:0"><div class="q-t">'+esc(l.t)+'</div><div class="q-m">'+esc(l.m)+'</div></div><span class="q-go">'+icon('arrow')+'</span></a>';
     }).join('')+'</div></div>'
     +'<div class="card pad rev" style="--i:4;margin-bottom:15px"><div class="sec-title">أحدث الملفات<span class="grow"></span><button class="btn btn-sm" data-action="tab" data-tab="lec">عرض الكل '+icon('arrow')+'</button></div>'
-    +(recent.length?recent.map(function(x,i){return fileRowHTML(x,i,true);}).join(''):'<div class="empty">'+icon('doc',1.5)+'<b>لا ملفات مرفوعة بعد</b>المحاضرات والسكاشن ستظهر هنا قريبًا</div>')+'</div>'
+    +(recent.length?recent.map(function(x,i){return fileRowHTML(x,i,true);}).join(''):'<div class="empty">'+icon('doc',1.5)+'<b>لا ملفات مقروءة بعد</b>اضغط «تحديث من GitHub» أو تأكد أن الملفات داخل المستودع ومفعّل عليه GitHub Pages</div>')+'</div>'
     +(soon.length?'<div class="card pad rev" style="--i:6"><div class="sec-title">قيد الرفع<span class="grow"></span><span class="small mut">'+allEntries().filter(function(x){return !x.f.f;}).length+' ملفًا جارٍ تجهيزه</span></div><div class="soon-grid">'
     +soon.map(function(x,i){ return '<span class="soon-chip" style="--i:'+i+'">'+icon('clock',2.2)+esc(x.f.t)+' <small>• '+esc(courseById(x.cid).short)+'</small></span>'; }).join('')+'</div></div>':'');
   enhance($('view'));
@@ -1003,7 +1008,8 @@ function mountList(kind){
   var isLec=kind==='lec';
   var q=isLec?S.ui.lecQ:S.ui.secQ, cf=isLec?S.ui.lecC:S.ui.secC;
   $('view').innerHTML=
-    '<div class="vhead in" style="--i:0"><div><h2 class="vtitle">'+(isLec?'المحاضرات':'السكاشن')+'</h2><div class="vsub">'+(isLec?'ملفات الشرح الأسبوعية لكل المقررات':'تمارين وتطبيقات عملية أسبوعية')+' — <span id="listHint"></span></div></div></div>'
+    '<div class="vhead in" style="--i:0"><div><h2 class="vtitle">'+(isLec?'المحاضرات':'السكاشن')+'</h2><div class="vsub">'+(isLec?'ملفات الشرح الأسبوعية لكل المقررات':'تمارين وتطبيقات عملية أسبوعية')+' — <span id="listHint"></span></div></div>'
+    +'<button class="btn btn-sm" data-action="gh-refresh">'+icon('refresh')+'تحديث</button></div>'
     +'<div class="toolbar in" style="--i:1"><div class="searchbox">'+icon('search')+'<input class="input" id="q'+(isLec?'Lec':'Sec')+'" type="text" placeholder="ابحث باسم الملف أو المادة…" value="'+esc(q)+'" autocomplete="off" aria-label="بحث"><span class="kbd">F2</span></div>'
     +'<select class="select" id="c'+(isLec?'Lec':'Sec')+'" data-change="c'+(isLec?'Lec':'Sec')+'" aria-label="تصفية بالمقرر"><option value="all">كل المقررات</option>'
     +COURSES.map(function(c){ return '<option value="'+c.id+'"'+(cf===c.id?' selected':'')+'>'+esc(c.short)+'</option>'; }).join('')+'</select>'
@@ -1014,7 +1020,7 @@ function mountList(kind){
 function renderRows(kind){
   var list=listFiltered(kind), box=$('fileRows'); if(!box)return;
   box.innerHTML=list.length?list.map(function(x,i){ return fileRowHTML(x,i,false); }).join('')
-    :'<div class="card empty">'+icon('search',1.5)+'<b>لا نتائج مطابقة</b>جرّب اسمًا آخر أو امسح الفلاتر<br><br><button class="btn btn-sm" data-action="clear-list" data-kind="'+kind+'">مسح الفلاتر</button></div>';
+    :'<div class="card empty">'+icon('search',1.5)+'<b>لا نتائج مطابقة</b>جرّب اسمًا آخر أو امسح الفلاتر أو حدّث من GitHub<br><br><button class="btn btn-sm" data-action="clear-list" data-kind="'+kind+'">مسح الفلاتر</button></div>';
   updateListHint(kind);
 }
 function updateListHint(kind){
@@ -1024,7 +1030,8 @@ function updateListHint(kind){
 }
 function renderCourses(){
   $('view').innerHTML=
-    '<div class="vhead in" style="--i:0"><div><h2 class="vtitle">المقررات</h2><div class="vsub">'+COURSES.length+' مواد مسجّلة — الفصل الأول 2026/2027</div></div></div>'
+    '<div class="vhead in" style="--i:0"><div><h2 class="vtitle">المقررات</h2><div class="vsub">'+COURSES.length+' مواد مسجّلة — الفصل الأول 2026/2027</div></div>'
+    +'<button class="btn btn-sm" data-action="gh-refresh">'+icon('refresh')+'تحديث</button></div>'
     +'<div class="course-grid">'+COURSES.map(function(c,i){
       var st=courseStats(c.id);
       return '<div class="c-card card tilt rev" style="--i:'+i+'" data-action="course-open" data-id="'+c.id+'" role="button" tabindex="0" aria-label="'+esc(c.name)+'">'
@@ -1045,9 +1052,111 @@ function buildTicker(){
   $('tickerTrack').innerHTML=html+'<span>✦</span>'+html+'<span>✦</span>';
 }
 
+/* ─── قراءة الملفات تلقائيًا من GitHub (مرنة مع أي تسمية مجلدات) ─── */
+var TREE_KEY='eelu.tree';
+function repoSlug(){
+  if(GH_REPO&&/^[^\/\s]+\/[^\/\s]+$/.test(GH_REPO))return GH_REPO;
+  var host=location.hostname;
+  if(/\.github\.io$/i.test(host)){
+    var owner=host.split('.')[0], repo=location.pathname.split('/')[1];
+    if(!repo||/\.html?$/i.test(repo))repo=host;
+    return owner+'/'+repo;
+  }
+  return '';
+}
+function courseForPath(path){
+  var segs=path.split('/').slice(0,-1);
+  var file=path.split('/').pop();
+  var keys=segs.map(normKey).concat([normKey(file)]);
+  for(var i=0;i<COURSES.length;i++){
+    var c=COURSES[i];
+    var toks=[c.id,c.name,c.short].concat(c.aliases||[]).map(normKey);
+    for(var k=0;k<keys.length;k++){
+      for(var t=0;t<toks.length;t++){
+        var tok=toks[t];
+        if(!tok)continue;
+        if(keys[k]===tok)return c;
+        if(tok.length>=4&&keys[k].indexOf(tok)>=0)return c;
+      }
+    }
+  }
+  return null;
+}
+function ensureGroup(folder){
+  var id='gh-'+normKey(folder||'files').replace(/[^a-z0-9\u0600-\u06FF]/g,'');
+  var c=courseById(id);
+  if(!c){
+    c={id:id,name:folder||'ملفات أخرى',short:folder||'ملفات أخرى',code:'GitHub',teacher:'',ic:'doc',aliases:[]};
+    COURSES.push(c); FILES[id]={lectures:[],sections:[]};
+  }
+  return c;
+}
+function buildFromTree(tree){
+  var found={}, n=0;
+  COURSES.forEach(function(c){ found[c.id]={lectures:[],sections:[]}; });
+  (tree||[]).forEach(function(it){
+    if(it.type!=='blob')return;
+    var m=/^(.*?)([^\/]+)\.(pdf|pptx?)$/i.exec(it.path);
+    if(!m)return;
+    var dir=m[1], base=m[2], ext=m[3].toLowerCase();
+    var c=courseForPath(it.path);
+    if(!c){
+      var folder=dir.split('/').filter(Boolean)[0]||'';
+      c=ensureGroup(folder);
+      if(!found[c.id])found[c.id]={lectures:[],sections:[]};
+    }
+    var isSec=/sec|سكشن/i.test(dir+' '+base);
+    var num=/(?:week|w|اسبوع|أسبوع)[\s_-]*(\d+)/i.exec(dir+' '+base)||/(\d+)/.exec(base);
+    var title=base.replace(/[_-]+/g,' ').trim();
+    if(/^\d+$/.test(title))title=(isSec?'Section ':'Lecture ')+title;
+    found[c.id][isSec?'sections':'lectures'].push({
+      w:num?+num[1]||+num[0]:0,
+      t:title,
+      f:it.path.split('/').map(encodeURIComponent).join('/'),
+      s:(ext==='pdf'?'':'PowerPoint · ')+(it.size>=1048576?(it.size/1048576).toFixed(1)+' MB':Math.ceil(it.size/1024)+' KB')
+    });
+    n++;
+  });
+  if(!n)return 0;
+  Object.keys(found).forEach(function(cid){
+    ['lectures','sections'].forEach(function(k){
+      found[cid][k].sort(function(a,b){ return a.w-b.w||a.t.localeCompare(b.t); });
+      found[cid][k].forEach(function(f,i){ if(!f.w)f.w=i+1; });
+    });
+  });
+  FILES=found;
+  return n;
+}
+function loadFromGitHub(force){
+  var slug=repoSlug();
+  if(!slug){ renderTopBtns(); return; }
+  var cacheKey=TREE_KEY+slug;
+  if(!force){
+    try{ var c=JSON.parse(localStorage.getItem(cacheKey)); if(c&&c.length){ GH_COUNT=buildFromTree(c); buildTicker(); renderView(); renderTopBtns(); } }catch(e){}
+  }
+  GH_BUSY=true; renderTopBtns();
+  fetch('https://api.github.com/repos/'+slug+'/git/trees/HEAD?recursive=1',{headers:{'Accept':'application/vnd.github+json'}})
+    .then(function(r){ if(!r.ok)throw new Error(r.status); return r.json(); })
+    .then(function(d){
+      try{ localStorage.setItem(cacheKey,JSON.stringify(d.tree||[])); }catch(e){}
+      var n=buildFromTree(d.tree||[]);
+      GH_BUSY=false;
+      if(n){ GH_COUNT=n; buildTicker(); renderView(); renderTopBtns(); AudioKit.chime(); toast('تمت قراءة '+n+' ملفًا من GitHub ✦','ok',3200); }
+      else{ renderTopBtns(); toast('لم يُعثر على PDF / PowerPoint في المستودع بعد','info',3600); }
+    })
+    .catch(function(err){
+      GH_BUSY=false; renderTopBtns();
+      var msg=String(err&&err.message||'');
+      if(msg==='404')toast('المستودع غير موجود أو خاص — اجعله عامًا أو فعّل GitHub Pages','bad',5000);
+      else if(msg==='403')toast('حدّ قراءة GitHub مؤقتًا — جرّب بعد قليل','bad',4000);
+      else toast('تعذّر تحديث قائمة الملفات — جرّب بعد قليل','bad',4000);
+    });
+}
+
 var Actions={
   tab:function(t){ setTab(t.dataset.tab); },
   theme:function(){ S.app.theme=S.app.theme==='night'?'day':'night'; applyApp(); save(); AudioKit.tab(); toast(S.app.theme==='night'?'راحة العين مفعلة 🌙':'الوضع النهاري ✦','info',2200); },
+  'gh-refresh':function(){ try{ localStorage.removeItem(TREE_KEY+repoSlug()); }catch(e){} toast('جارٍ التحديث من GitHub…','info',1800); loadFromGitHub(true); },
   'course-open':function(t){ openCourse(t.dataset.id); AudioKit.tab(); },
   'drawer-close':function(){ closeDrawer(); },
   'modal-close':function(){ closeModal(); },
@@ -1110,45 +1219,6 @@ document.addEventListener('keydown',function(e){
   if((e.key==='Enter'||e.key===' ')&&e.target.classList&&(e.target.classList.contains('file-row')||e.target.classList.contains('c-card'))){ e.preventDefault(); var fn=Actions[e.target.dataset.action]; if(fn)fn(e.target,e); }
 });
 
-/* ─── قراءة الملفات تلقائيًا من GitHub ─── */
-var TREE_KEY='eelu.tree';
-function buildFromTree(tree){
-  var found={}, n=0;
-  COURSES.forEach(function(c){ found[c.id]={lectures:[],sections:[]}; });
-  tree.forEach(function(it){
-    var m=/^pdf\/([^\/]+)\/(?:([^\/]+)\/)?([^\/]+)\.(pdf|pptx?)$/i.exec(it.path);
-    if(!m||!courseById(m[1].toLowerCase()))return;
-    var cid=m[1].toLowerCase(), name=m[3], ext=m[4].toLowerCase();
-    var isSec=/(^|[^a-z])sec(tion)?s?(?![a-z])|سكشن/i.test((m[2]||'')+' '+name), num=/\d+/.exec(name);
-    found[cid][isSec?'sections':'lectures'].push({
-      w:num?+num[0]:0, t:/^\d+$/.test(name)?(isSec?'Section ':'Lecture ')+name:name.charAt(0).toUpperCase()+name.slice(1),
-      f:it.path.split('/').map(encodeURIComponent).join('/'),
-      s:(ext==='pdf'?'':'PowerPoint · ')+(it.size>=1048576?(it.size/1048576).toFixed(1)+' MB':Math.ceil(it.size/1024)+' KB')
-    });
-    n++;
-  });
-  if(!n)return;
-  Object.keys(found).forEach(function(cid){
-    ['lectures','sections'].forEach(function(k){
-      found[cid][k].sort(function(a,b){ return a.w-b.w||a.t.localeCompare(b.t); });
-      found[cid][k].forEach(function(f,i){ if(!f.w)f.w=i+1; });
-    });
-  });
-  FILES=found;
-  buildTicker(); renderView();
-}
-function loadFromGitHub(){
-  var host=location.hostname;
-  if(!/\.github\.io$/i.test(host))return;
-  var owner=host.split('.')[0], repo=location.pathname.split('/')[1];
-  if(!repo||/\.html?$/i.test(repo))repo=host;
-  try{ var c=JSON.parse(localStorage.getItem(TREE_KEY+location.pathname)); if(c)buildFromTree(c); }catch(e){}
-  fetch('https://api.github.com/repos/'+owner+'/'+repo+'/git/trees/HEAD?recursive=1')
-    .then(function(r){ if(!r.ok)throw new Error(r.status); return r.json(); })
-    .then(function(d){ try{ localStorage.setItem(TREE_KEY+location.pathname,JSON.stringify(d.tree)); }catch(e){} buildFromTree(d.tree); })
-    .catch(function(){ toast('تعذّر تحديث قائمة الملفات — جرّب بعد قليل','bad'); });
-}
-
 var errOnce=false;
 window.addEventListener('error',function(){ if(errOnce)return; errOnce=true; try{ toast('حدث خطأ غير متوقع — الموقع مستمر بالعمل','bad'); }catch(e){} });
 try{
@@ -1159,11 +1229,11 @@ try{
   applyApp();
   setTab(S.ui.tab,true);
   buildTicker(); save();
-  loadFromGitHub();
+  loadFromGitHub(false);
   setTimeout(function(){
     var b=$('boot'); if(!b)return;
     b.classList.add('done'); setTimeout(function(){ if(b.parentNode)b.parentNode.removeChild(b); },650);
-    if(!S.app.coach){ S.app.coach=1; save(); setTimeout(function(){ toast('أهلًا بك ✦ افتح أي ملف واستمتع بأعلى جودة — كبّر بإصبعين أو بعجلة الفأرة','info',6000); },700); }
+    if(!S.app.coach){ S.app.coach=1; save(); setTimeout(function(){ toast('أهلًا بك ✦ ملفاتك المرفوعة على GitHub تظهر تلقائيًا — اضغط تحديث إن لزم','info',6000); },700); }
   },1000);
 }catch(err){
   var b2=$('bootIn');
